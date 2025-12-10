@@ -1,0 +1,84 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Task {
+    int id;
+    char desc[100];
+    struct Task* next;
+};
+
+struct Task* front = NULL;
+struct Task* rear = NULL;
+int current_id = 1;
+
+// Enqueue operation - Add a task
+void enqueue() {
+    struct Task* newTask = (struct Task*)malloc(sizeof(struct Task));
+    newTask->id = current_id++;
+    printf("Enter task description: ");
+    getchar(); // consume leftover newline
+    fgets(newTask->desc, 100, stdin);
+    newTask->desc[strcspn(newTask->desc, "\n")] = '\0'; // remove newline
+    newTask->next = NULL;
+
+    if (rear == NULL) {
+        front = rear = newTask;
+    } else {
+        rear->next = newTask;
+        rear = newTask;
+    }
+    printf("Task added successfully..!!\n");
+}
+
+// Dequeue operation - Remove the next task
+void dequeue() {
+    if (front == NULL) {
+        printf("No tasks are there to  complete.\n");
+        return;
+    }
+    struct Task* temp = front;
+    printf("Completing task: [%d] %s\n", temp->id, temp->desc);
+    front = front->next;
+    if (front == NULL) {
+        rear = NULL;
+    }
+    free(temp);
+}
+
+// Display all tasks in queue
+void viewTasks() {
+    if (front == NULL) {
+        printf("No tasks assigned in the queue.\n");
+        return;
+    }
+    struct Task* temp = front;
+    printf("\nTo-Do Queue:\n");
+    while (temp != NULL) {
+        printf("ID: %d | %s\n", temp->id, temp->desc);
+        temp = temp->next;
+    }
+}
+
+int main() {
+    int choice;
+    while (1) {
+        printf("\n--- TO-DO LIST MENU (Queue) ---\n");
+        printf("1. Add New Task:\n");
+        printf("2. View Tasks have benn assigned:\n");
+        printf("3. Complete Next Task:\n");
+        printf("4. Exit.\n");
+        printf("Choose an option: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: enqueue(); break;
+            case 2: viewTasks(); break;
+            case 3: dequeue(); break;
+            case 4: exit(0); break;
+            default: printf("Invalid option ,please Check and Enter the choice.\n");
+        }
+    }
+
+    return 0;
+}
